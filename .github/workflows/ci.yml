@@ -11,6 +11,11 @@ on:
 permissions:
   contents: read
 
+# A newer push supersedes a run still in flight on the same branch.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   unit:
     runs-on: ubuntu-latest
@@ -69,7 +74,9 @@ jobs:
 
   matrix:
     needs: fault-suite
-    if: always()
+    # Render a partial matrix when some clients fail, but never when the suite
+    # did not run: that would re-render the stale results already in the repo.
+    if: always() && (needs.fault-suite.result == 'success' || needs.fault-suite.result == 'failure')
     runs-on: ubuntu-latest
     permissions:
       contents: write # to commit MATRIX.md
@@ -79,6 +86,7 @@ jobs:
         with:
           go-version-file: go.mod
           cache: false # no dependencies, so no go.sum to key a cache on
+      - run: rm -rf results # only this run's measurements
       - uses: actions/download-artifact@v4
         with:
           pattern: results-*
@@ -94,13 +102,19 @@ jobs:
             results/
       # Publish the matrix in the repo itself, readable without signing in.
       # The commit carries [skip ci] so it does not trigger another run.
+      # Only a complete suite is published; a partial one stays an artifact.
+      # Rebuilt on top of the latest main so it can never conflict.
       - name: Commit matrix to main
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        if: needs.fault-suite.result == 'success' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add MATRIX.md README.md results/*.json
+          mv results "$RUNNER_TEMP/results"
+          git fetch origin main
+          git reset --hard origin/main
+          rm -rf results && mv "$RUNNER_TEMP/results" results
+          go run ./cmd/streamfault matrix 'results/*.json' --notes --inject README.md > MATRIX.md
+          git add MATRIX.md README.md results/
           if git diff --cached --quiet; then echo "matrix unchanged"; exit 0; fi
           git commit -m "Update matrix from CI run ${{ github.run_id }} [skip ci]"
-          git pull --rebase origin main
           git push origin HEAD:main
