@@ -47,8 +47,8 @@ dependency). CI runs it on Linux.
 ## The matrix
 
 All ten faults × six clients, regenerated from test output on every CI run
-(never edited by hand). See the latest `matrix` artifact or job summary on the
-[CI workflow](.github/workflows/ci.yml).
+and committed by CI, never edited by hand: **[MATRIX.md](MATRIX.md)**, with
+the raw per-client reports in [`results/`](results/).
 
 ```sh
 streamfault test --client openai-python      # writes results/openai-python.json
