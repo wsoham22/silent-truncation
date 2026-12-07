@@ -27,8 +27,8 @@ the raw reports in [`results/`](results/).
 | F05 bad frame | **SILENT** | **SILENT** | **SILENT** | **SILENT** | **SILENT** | **SILENT** |
 | F06 bad JSON | OK | OK | OK | OK | OK | **SILENT** |
 | F07 tool call | **SILENT** | **SILENT** | **SILENT** | OK | OK | **SILENT** |
-| F08 stall | OK | **HANG** | OK | OK | **SILENT** | OK |
-| F09 slow drip | **HANG** | **HANG** | **HANG** | **HANG** | **SILENT** | OK |
+| F08 stall | OK | **HANG** | OK | OK | OK | OK |
+| F09 slow drip | **HANG** | **HANG** | **HANG** | **HANG** | OK | OK |
 | F10 reorder | **SILENT** | **SILENT** | **SILENT** | **SILENT** | **SILENT** | **SILENT** |
 
 **OK** clean, specific error · **HANG** blocks indefinitely · **SILENT** partial returned as complete · — not yet measured
