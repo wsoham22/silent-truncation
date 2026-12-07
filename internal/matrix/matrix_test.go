@@ -59,6 +59,24 @@ func TestInjectReplacesOnlyBetweenMarkers(t *testing.T) {
 	}
 }
 
+func TestHTMLRendersCellsAndEscapesNotes(t *testing.T) {
+	reps := reports()
+	reps[0].Results[0].Note = `<script>alert(1)</script>`
+	var b strings.Builder
+	if err := HTML(&b, reps); err != nil {
+		t.Fatal(err)
+	}
+	out := b.String()
+	for _, want := range []string{`class="v silent"`, `class="v ok"`, "<b>1</b><span>silent", "openai-python<small>"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("page missing %q", want)
+		}
+	}
+	if strings.Contains(out, "<script>alert") {
+		t.Error("note was not HTML-escaped")
+	}
+}
+
 func TestInjectNeedsMarkers(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "README.md")
 	os.WriteFile(path, []byte("no markers"), 0o644)

@@ -7,7 +7,8 @@ Often: it hands your application half an answer and reports success.
 
 `streamfault` is a fault-injection proxy for streaming LLM responses. This
 repo holds it and the compatibility matrix that measures what popular clients
-do with ten distinct stream failures.
+do with ten distinct stream failures. Browse it at
+**[wsoham22.github.io/silent-truncation](https://wsoham22.github.io/silent-truncation/)**.
 
 ## The matrix
 
@@ -112,6 +113,33 @@ hiding it. F04 delivers the full answer including `finish_reason: "stop"`, so
 accepting it is harmless in practice. F05 exploits a rule of the SSE spec
 itself: a line with an unknown field name is ignored, so a spec-compliant
 parser drops the frame without complaint.
+
+## Test your own app in CI
+
+Put the proxy between your app and the model, pick a fault, and assert that
+your app reports a failure instead of showing half an answer:
+
+```yaml
+- uses: wsoham22/silent-truncation@v0.2.0
+  with:
+    fault: F02                 # every request gets a clean truncation
+    upstream: synthetic        # or your model server's base URL
+    set-openai-base-url: true  # OpenAI SDKs pick the proxy up automatically
+- run: pytest tests/test_streaming_failures.py
+```
+
+| Input | Default | Meaning |
+|---|---|---|
+| `fault` | *(none)* | F01–F10, applied to requests without an `X-Fault` header |
+| `after` | `10` | content chunks delivered before the fault |
+| `upstream` | `synthetic` | OpenAI-compatible base URL, or the built-in model-free stream |
+| `port` | `9099` | local port |
+| `version` | `latest` | release tag, or `source` to build from the action's checkout |
+| `set-openai-base-url` | `false` | export `OPENAI_BASE_URL` for later steps |
+
+Outputs: `base-url` (also exported as `STREAMFAULT_BASE_URL`) and `log`.
+Requests can still choose their own fault with `X-Fault`, so one job can
+cover several.
 
 ## Use the proxy directly
 

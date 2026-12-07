@@ -1,0 +1,85 @@
+name: streamfault
+description: Break your LLM app's token streams on purpose, in CI, and find out whether it notices.
+author: wsoham22
+branding:
+  icon: scissors
+  color: red
+
+inputs:
+  fault:
+    description: Fault applied to every request without an X-Fault header (F01-F10). Empty means pass-through.
+    default: ""
+  after:
+    description: Content chunks delivered before the fault fires.
+    default: "10"
+  upstream:
+    description: OpenAI-compatible base URL to forward to, or "synthetic" for a built-in, model-free stream.
+    default: synthetic
+  port:
+    description: Local port for the proxy.
+    default: "9099"
+  version:
+    description: Release to download ("latest", a tag such as v0.1.0), or "source" to build from the action's checkout (needs Go).
+    default: latest
+  set-openai-base-url:
+    description: Also export OPENAI_BASE_URL so OpenAI SDKs in later steps use the proxy without code changes.
+    default: "false"
+
+outputs:
+  base-url:
+    description: OpenAI-compatible base URL of the proxy, ending in /v1.
+    value: ${{ steps.start.outputs.base-url }}
+  log:
+    description: Path of the proxy's log file.
+    value: ${{ steps.start.outputs.log }}
+
+runs:
+  using: composite
+  steps:
+    - name: Install streamfault
+      id: install
+      shell: bash
+      env:
+        VERSION: ${{ inputs.version }}
+        REPO: wsoham22/silent-truncation
+      run: |
+        set -euo pipefail
+        case "${{ runner.os }}" in Linux) os=linux ;; macOS) os=darwin ;; Windows) os=windows ;; esac
+        case "${{ runner.arch }}" in X64) arch=amd64 ;; ARM64) arch=arm64 ;; *) echo "unsupported arch ${{ runner.arch }}"; exit 1 ;; esac
+        ext=""; [ "$os" = windows ] && ext=.exe
+        dir="$RUNNER_TEMP/streamfault"; mkdir -p "$dir"; bin="$dir/streamfault$ext"
+        if [ "$VERSION" = source ]; then
+          (cd "$GITHUB_ACTION_PATH" && go build -o "$bin" ./cmd/streamfault)
+        else
+          file="streamfault_${os}_${arch}${ext}"
+          if [ "$VERSION" = latest ]; then base="https://github.com/$REPO/releases/latest/download"
+          else base="https://github.com/$REPO/releases/download/$VERSION"; fi
+          curl -fsSL -o "$dir/$file" "$base/$file"
+          curl -fsSL -o "$dir/SHA256SUMS" "$base/SHA256SUMS"
+          (cd "$dir" && grep " $file\$" SHA256SUMS | sha256sum -c - 2>/dev/null || grep " $file\$" SHA256SUMS | shasum -a 256 -c -)
+          mv "$dir/$file" "$bin"
+        fi
+        chmod +x "$bin"
+        echo "bin=$bin" >> "$GITHUB_OUTPUT"
+        "$bin" version
+
+    - name: Start proxy
+      id: start
+      shell: bash
+      run: |
+        set -euo pipefail
+        log="$RUNNER_TEMP/streamfault/proxy.log"
+        nohup "${{ steps.install.outputs.bin }}" proxy --listen "127.0.0.1:${{ inputs.port }}" \
+          --upstream "${{ inputs.upstream }}" --fault "${{ inputs.fault }}" --after "${{ inputs.after }}" \
+          > "$log" 2>&1 &
+        for _ in $(seq 1 50); do
+          curl -s -o /dev/null "http://127.0.0.1:${{ inputs.port }}/" && break
+          sleep 0.2
+        done
+        curl -s -o /dev/null "http://127.0.0.1:${{ inputs.port }}/" || { cat "$log"; exit 1; }
+        url="http://127.0.0.1:${{ inputs.port }}/v1"
+        echo "base-url=$url" >> "$GITHUB_OUTPUT"
+        echo "log=$log" >> "$GITHUB_OUTPUT"
+        echo "STREAMFAULT_BASE_URL=$url" >> "$GITHUB_ENV"
+        if [ "${{ inputs.set-openai-base-url }}" = true ]; then echo "OPENAI_BASE_URL=$url" >> "$GITHUB_ENV"; fi
+        echo "streamfault listening on $url (fault: ${{ inputs.fault || 'none' }})"

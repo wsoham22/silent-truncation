@@ -31,6 +31,11 @@ const (
 type Proxy struct {
 	Source upstream.Source
 	Log    *log.Logger
+	// Fault applies to requests without an X-Fault header, so an application
+	// that cannot set headers can still be tested unchanged. Empty means none.
+	Fault string
+	// After overrides the default X-Fault-After when non-zero.
+	After int
 }
 
 func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -41,6 +46,9 @@ func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 
 	id := r.Header.Get(HeaderFault)
+	if id == "" {
+		id = p.Fault
+	}
 	if id == "" {
 		id = "none"
 	}
@@ -53,6 +61,9 @@ func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
+	}
+	if p.After > 0 && r.Header.Get(HeaderAfter) == "" {
+		params.After = p.After
 	}
 
 	if !isStreamingChat(r, body) {

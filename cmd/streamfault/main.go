@@ -74,15 +74,30 @@ func cmdProxy(args []string) error {
 	listen := fs.String("listen", envOr("STREAMFAULT_LISTEN", ":9099"), "address to listen on")
 	up := fs.String("upstream", envOr("STREAMFAULT_UPSTREAM", "http://localhost:8080"),
 		"OpenAI-compatible base URL (llama-server), or \"synthetic\"")
+	def := fs.String("fault", envOr("STREAMFAULT_FAULT", ""),
+		"fault for requests without an X-Fault header (default: none)")
+	after := fs.Int("after", 0, "content chunks before the fault, when X-Fault-After is absent (default 10)")
 	fs.Parse(args)
+	if *def != "" {
+		if _, err := fault.Get(*def); err != nil {
+			return err
+		}
+	}
 
 	var src upstream.Source = upstream.HTTP{Base: *up}
 	if *up == "synthetic" {
 		src = upstream.Synthetic{Gap: 20 * time.Millisecond}
 	}
 	logger := log.New(os.Stderr, "", log.Ltime)
-	logger.Printf("streamfault %s proxying %s on %s", version, *up, *listen)
-	return http.ListenAndServe(*listen, &proxy.Proxy{Source: src, Log: logger})
+	logger.Printf("streamfault %s proxying %s on %s (default fault: %s)", version, *up, *listen, orNone(*def))
+	return http.ListenAndServe(*listen, &proxy.Proxy{Source: src, Log: logger, Fault: *def, After: *after})
+}
+
+func orNone(s string) string {
+	if s == "" {
+		return "none"
+	}
+	return s
 }
 
 func cmdTest(args []string) error {
@@ -146,6 +161,7 @@ func cmdMatrix(args []string) error {
 	notes := fs.Bool("notes", false, "append per-cell evidence")
 	inject := fs.String("inject", "", "also write the matrix into this file, between "+
 		matrix.StartMarker+" and "+matrix.EndMarker)
+	htmlOut := fs.String("html", "", "also write the matrix as a standalone HTML page to this path")
 	// flag stops at the first positional argument; accept flags after the globs too.
 	var patterns []string
 	for len(args) > 0 {
@@ -183,6 +199,22 @@ func cmdMatrix(args []string) error {
 	}
 	if *inject != "" {
 		if err := matrix.Inject(*inject, reports); err != nil {
+			return err
+		}
+	}
+	if *htmlOut != "" {
+		if err := os.MkdirAll(filepath.Dir(*htmlOut), 0o755); err != nil {
+			return err
+		}
+		f, err := os.Create(*htmlOut)
+		if err != nil {
+			return err
+		}
+		if err := matrix.HTML(f, reports); err != nil {
+			f.Close()
+			return err
+		}
+		if err := f.Close(); err != nil {
 			return err
 		}
 	}

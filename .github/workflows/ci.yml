@@ -40,6 +40,32 @@ jobs:
           cache: false
       - run: go test ./...
 
+  # The GitHub Action, used the way an outside repo would use it.
+  action-selftest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - id: sf
+        uses: ./
+        with:
+          version: source
+          fault: F02
+          after: "3"
+          set-openai-base-url: "true"
+      - name: Default fault truncates; X-Fault none passes through
+        run: |
+          body='{"model":"local","stream":true,"messages":[{"role":"user","content":"count"}]}'
+          cut=$(curl -sN "$OPENAI_BASE_URL/chat/completions" -H 'Content-Type: application/json' -d "$body")
+          full=$(curl -sN "${{ steps.sf.outputs.base-url }}/chat/completions" -H 'X-Fault: none' -H 'Content-Type: application/json' -d "$body")
+          echo "$cut" | grep -q 'three,' || { echo "F02 stream missing the first chunks"; exit 1; }
+          if echo "$cut" | grep -q 'four,\|\[DONE\]'; then echo "F02 did not truncate"; exit 1; fi
+          echo "$full" | grep -q '\[DONE\]' || { echo "pass-through incomplete"; exit 1; }
+          echo "action self-test passed"
+
   fault-suite:
     needs: unit
     runs-on: ubuntu-latest

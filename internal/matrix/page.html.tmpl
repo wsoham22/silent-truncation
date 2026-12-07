@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Silent Truncation</title>
+<meta name="description" content="What LLM clients do when a token stream breaks halfway through: ten faults, six clients, measured.">
+<style>
+  :root {
+    --bg: #fbfaf7; --fg: #1d1c1a; --muted: #6b6760; --line: #e4e0d8; --card: #ffffff;
+    --ok: #1f7a4d; --ok-bg: #e6f4ec; --silent: #b3261e; --silent-bg: #fbe9e7;
+    --hang: #8a5a00; --hang-bg: #fdf1d8; --na: #8b877f; --na-bg: #f1efea;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #161514; --fg: #ece9e3; --muted: #a29d94; --line: #2e2c29; --card: #1e1d1b;
+      --ok: #6fd39d; --ok-bg: #15301f; --silent: #ff8a80; --silent-bg: #3a1714;
+      --hang: #f2c46d; --hang-bg: #352812; --na: #8b877f; --na-bg: #242220;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+    font: 16px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1080px; margin: 0 auto; padding: 48px 16px 64px; }
+  h1 { font-size: clamp(2rem, 5vw, 3rem); line-height: 1.1; margin: 0 0 12px; letter-spacing: -0.02em; }
+  .lede { font-size: 1.15rem; color: var(--muted); max-width: 46rem; margin: 0 0 28px; }
+  .stats { display: flex; gap: 12px; flex-wrap: wrap; margin: 0 0 28px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; min-width: 150px; }
+  .stat b { display: block; font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+  .stat span { color: var(--muted); font-size: .85rem; }
+  .wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+  table { border-collapse: collapse; width: 100%; min-width: 760px; font-size: .9rem; }
+  th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  thead th { font-weight: 600; white-space: nowrap; }
+  thead small { display: block; font-weight: 400; color: var(--muted); }
+  tbody th { font-weight: 600; white-space: nowrap; }
+  tbody th small { display: block; font-weight: 400; color: var(--muted); white-space: normal; max-width: 15rem; }
+  tr:last-child th, tr:last-child td { border-bottom: 0; }
+  .v { display: inline-block; font-size: .75rem; font-weight: 700; letter-spacing: .04em; padding: 3px 8px; border-radius: 999px; cursor: help; }
+  .ok { color: var(--ok); background: var(--ok-bg); }
+  .silent { color: var(--silent); background: var(--silent-bg); }
+  .hang { color: var(--hang); background: var(--hang-bg); }
+  .na, .error { color: var(--na); background: var(--na-bg); }
+  .legend { color: var(--muted); font-size: .9rem; margin: 14px 0 40px; }
+  h2 { font-size: 1.3rem; margin: 40px 0 8px; }
+  details { border-top: 1px solid var(--line); padding: 10px 0; }
+  summary { cursor: pointer; font-weight: 600; }
+  details table { min-width: 0; margin-top: 8px; }
+  details td { font-size: .85rem; }
+  a { color: inherit; }
+  footer { color: var(--muted); font-size: .85rem; margin-top: 48px; }
+  code { font-size: .9em; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Silent Truncation</h1>
+  <p class="lede">What does your LLM client do when the token stream breaks halfway through?
+  Often it hands your application half an answer and reports success. Ten stream faults,
+  six clients, measured by <a href="https://github.com/wsoham22/silent-truncation"><code>streamfault</code></a>.</p>
+
+  <div class="stats">
+    <div class="stat"><b>{{.Silent}}</b><span>silent cells: partial result, no error</span></div>
+    <div class="stat"><b>{{.Hang}}</b><span>hangs: never returned</span></div>
+    <div class="stat"><b>{{.Total}}</b><span>cells measured</span></div>
+  </div>
+
+  <div class="wrap">
+  <table>
+    <thead><tr><th>Fault</th>{{range .Clients}}<th>{{.Client}}<small>{{.Library}} {{.Version}}</small></th>{{end}}</tr></thead>
+    <tbody>
+    {{range .Rows}}<tr>
+      <th>{{.ID}} {{.Name}}<small>Correct: {{.Correct}}</small></th>
+      {{range .Cells}}<td><span class="v {{.Class}}" title="{{.Note}}">{{.Verdict}}</span></td>{{end}}
+    </tr>
+    {{end}}
+    </tbody>
+  </table>
+  </div>
+  <p class="legend"><span class="v ok">OK</span> clean, specific error ·
+    <span class="v silent">SILENT</span> partial returned as complete ·
+    <span class="v hang">HANG</span> blocks indefinitely. Hover a cell for its evidence.</p>
+
+  <h2>Evidence</h2>
+  {{range .Clients}}
+  <details>
+    <summary>{{.Client}} · {{.Library}} {{.Version}}</summary>
+    <table>
+      {{range .Results}}<tr><td>{{.Fault}} {{.Name}}</td><td><span class="v {{lower .Verdict}}">{{.Verdict}}</span></td><td>{{.Note}}</td></tr>{{end}}
+    </table>
+  </details>
+  {{end}}
+
+  <footer>Measured {{.Generated}} on Linux, retries off, against a synthetic OpenAI-compatible stream.
+  Regenerated from test output by CI; never edited by hand.
+  <a href="https://github.com/wsoham22/silent-truncation">Source, method and raw results</a>.</footer>
+</main>
+</body>
+</html>

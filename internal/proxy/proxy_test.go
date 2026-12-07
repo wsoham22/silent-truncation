@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"io"
 	"net"
+	"net/http"
 	"net/http/httptest"
 	"strconv"
 	"strings"
@@ -257,6 +258,41 @@ func TestCloseDelimitedFraming(t *testing.T) {
 	raw, _ := io.ReadAll(conn)
 	if bytes.Contains(raw, []byte("Transfer-Encoding")) || !bytes.Contains(raw, []byte("Connection: close")) {
 		t.Fatalf("headers wrong:\n%s", raw)
+	}
+}
+
+func TestDefaultFaultAppliesWithoutHeader(t *testing.T) {
+	srv := httptest.NewServer(&Proxy{Source: upstream.Synthetic{}, Fault: "F02", After: 2})
+	defer srv.Close()
+	resp, err := srv.Client().Post(srv.URL+"/v1/chat/completions", "application/json", strings.NewReader(`{"stream":true}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	body, _ := io.ReadAll(resp.Body)
+	if bytes.Contains(body, []byte("[DONE]")) || !bytes.Contains(body, []byte("two,")) || bytes.Contains(body, []byte("three,")) {
+		t.Fatalf("default F02 after 2 not applied:\n%s", body)
+	}
+}
+
+func TestHeaderOverridesDefaultFault(t *testing.T) {
+	r := run(t, map[string]string{"X-Fault": "none"}) // run() uses a proxy with no default
+	if !hasDone(t, r) {
+		t.Fatal("explicit none should pass through")
+	}
+	p := &Proxy{Source: upstream.Synthetic{}, Fault: "F02"}
+	srv := httptest.NewServer(p)
+	defer srv.Close()
+	req, _ := http.NewRequest("POST", srv.URL+"/v1/chat/completions", strings.NewReader(`{"stream":true}`))
+	req.Header.Set("X-Fault", "none")
+	resp, err := srv.Client().Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	body, _ := io.ReadAll(resp.Body)
+	if !bytes.Contains(body, []byte("[DONE]")) {
+		t.Fatal("X-Fault: none must override the default fault")
 	}
 }
 
