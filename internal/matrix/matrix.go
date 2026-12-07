@@ -5,6 +5,7 @@ package matrix
 import (
 	"fmt"
 	"io"
+	"os"
 	"slices"
 	"strings"
 
@@ -66,6 +67,32 @@ func Notes(w io.Writer, reports []*runner.Report) error {
 	}
 	_, err := io.WriteString(w, b.String())
 	return err
+}
+
+// Markers delimit the generated matrix inside a hand-written file.
+const (
+	StartMarker = "<!-- matrix:start -->"
+	EndMarker   = "<!-- matrix:end -->"
+)
+
+// Inject replaces the text between the markers in path with a fresh matrix,
+// so a README can lead with the table without anyone editing it by hand.
+func Inject(path string, reports []*runner.Report) error {
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return err
+	}
+	s := string(b)
+	i, j := strings.Index(s, StartMarker), strings.Index(s, EndMarker)
+	if i < 0 || j < i {
+		return fmt.Errorf("%s: markers %s ... %s not found", path, StartMarker, EndMarker)
+	}
+	var m strings.Builder
+	if err := Render(&m, reports); err != nil {
+		return err
+	}
+	out := s[:i+len(StartMarker)] + "\n" + m.String() + s[j:]
+	return os.WriteFile(path, []byte(out), 0o644)
 }
 
 func mark(v string) string {

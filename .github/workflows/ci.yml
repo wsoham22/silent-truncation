@@ -75,7 +75,7 @@ jobs:
           pattern: results-*
           path: results
           merge-multiple: true
-      - run: go run ./cmd/streamfault matrix 'results/*.json' --notes > MATRIX.md
+      - run: go run ./cmd/streamfault matrix 'results/*.json' --notes --inject README.md > MATRIX.md
       - run: cat MATRIX.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
@@ -90,7 +90,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add MATRIX.md results/*.json
+          git add MATRIX.md README.md results/*.json
           if git diff --cached --quiet; then echo "matrix unchanged"; exit 0; fi
           git commit -m "Update matrix from CI run ${{ github.run_id }} [skip ci]"
           git pull --rebase origin main

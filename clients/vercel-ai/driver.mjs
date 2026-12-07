@@ -38,6 +38,9 @@ try {
       case "tool-call-delta": if (!out.executed) out.tool_args += part.argsTextDelta ?? ""; break;
       case "finish": out.finish_reason = part.finishReason ?? ""; break;
       case "error": throw part.error;
+      // On abort the SDK ends the stream with this part instead of throwing.
+      // It is a signal the application can see, so it counts as raised.
+      case "abort": out.raised = true; out.error = `abort part: ${part.reason ?? "stream aborted (timeout)"}`; break;
     }
   }
 } catch (e) {

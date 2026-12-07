@@ -144,9 +144,20 @@ func cmdTest(args []string) error {
 func cmdMatrix(args []string) error {
 	fs := flag.NewFlagSet("matrix", flag.ExitOnError)
 	notes := fs.Bool("notes", false, "append per-cell evidence")
-	fs.Parse(args)
+	inject := fs.String("inject", "", "also write the matrix into this file, between "+
+		matrix.StartMarker+" and "+matrix.EndMarker)
+	// flag stops at the first positional argument; accept flags after the globs too.
+	var patterns []string
+	for len(args) > 0 {
+		fs.Parse(args)
+		args = fs.Args()
+		if len(args) > 0 {
+			patterns = append(patterns, args[0])
+			args = args[1:]
+		}
+	}
 	var reports []*runner.Report
-	for _, pattern := range fs.Args() {
+	for _, pattern := range patterns {
 		paths, err := filepath.Glob(pattern) // Windows shells do not expand globs
 		if err != nil {
 			return err
@@ -165,10 +176,15 @@ func cmdMatrix(args []string) error {
 		}
 	}
 	if len(reports) == 0 {
-		return fmt.Errorf("no reports matched %v", fs.Args())
+		return fmt.Errorf("no reports matched %v", patterns)
 	}
 	if err := matrix.Render(os.Stdout, reports); err != nil {
 		return err
+	}
+	if *inject != "" {
+		if err := matrix.Inject(*inject, reports); err != nil {
+			return err
+		}
 	}
 	if *notes {
 		return matrix.Notes(os.Stdout, reports)
