@@ -64,7 +64,9 @@ code that thinks to check it. LiteLLM and the Vercel AI SDK raise.
 **A slow drip never ends.** At one byte per second (F09), openai-python,
 openai-node, LangChain and LiteLLM were still reading when the runner gave up
 at 45 s: their timeouts are per read, and every byte resets them. curl's
-`--max-time` is a total budget, and it stops at 15 s.
+`--max-time` and the Vercel AI SDK's `abortSignal: AbortSignal.timeout(…)` are
+total budgets, and both stop at 15 s. (The AI SDK reports that as an `abort`
+stream part rather than a thrown error; `await result.text` rejects.)
 
 **openai-node's timeout does not cover a stalled body.** With `timeout:
 15000`, a stream that goes silent mid-answer (F08) hung until the runner killed
