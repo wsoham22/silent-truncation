@@ -20,9 +20,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/wsoham22/streamfault/internal/fault"
-	"github.com/wsoham22/streamfault/internal/proxy"
-	"github.com/wsoham22/streamfault/internal/upstream"
+	"github.com/wsoham22/silent-truncation/internal/fault"
+	"github.com/wsoham22/silent-truncation/internal/proxy"
+	"github.com/wsoham22/silent-truncation/internal/upstream"
 )
 
 // Verdicts, as they appear in the matrix.

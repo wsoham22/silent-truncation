@@ -8,8 +8,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/wsoham22/streamfault/internal/fault"
-	"github.com/wsoham22/streamfault/internal/runner"
+	"github.com/wsoham22/silent-truncation/internal/fault"
+	"github.com/wsoham22/silent-truncation/internal/runner"
 )
 
 // Render writes the Markdown matrix: faults down, clients across.

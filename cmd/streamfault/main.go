@@ -15,11 +15,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/wsoham22/streamfault/internal/fault"
-	"github.com/wsoham22/streamfault/internal/matrix"
-	"github.com/wsoham22/streamfault/internal/proxy"
-	"github.com/wsoham22/streamfault/internal/runner"
-	"github.com/wsoham22/streamfault/internal/upstream"
+	"github.com/wsoham22/silent-truncation/internal/fault"
+	"github.com/wsoham22/silent-truncation/internal/matrix"
+	"github.com/wsoham22/silent-truncation/internal/proxy"
+	"github.com/wsoham22/silent-truncation/internal/runner"
+	"github.com/wsoham22/silent-truncation/internal/upstream"
 )
 
 var version = "dev" // set by -ldflags "-X main.version=..."

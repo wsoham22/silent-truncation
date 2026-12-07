@@ -14,9 +14,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/wsoham22/streamfault/internal/fault"
-	"github.com/wsoham22/streamfault/internal/upstream"
-	"github.com/wsoham22/streamfault/internal/wire"
+	"github.com/wsoham22/silent-truncation/internal/fault"
+	"github.com/wsoham22/silent-truncation/internal/upstream"
+	"github.com/wsoham22/silent-truncation/internal/wire"
 )
 
 // Headers that select and tune the fault for one request.

@@ -13,9 +13,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/wsoham22/streamfault/internal/fault"
-	"github.com/wsoham22/streamfault/internal/sse"
-	"github.com/wsoham22/streamfault/internal/upstream"
+	"github.com/wsoham22/silent-truncation/internal/fault"
+	"github.com/wsoham22/silent-truncation/internal/sse"
+	"github.com/wsoham22/silent-truncation/internal/upstream"
 )
 
 // wireResult is what a fault actually put on the wire.

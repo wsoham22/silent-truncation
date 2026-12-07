@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/wsoham22/streamfault/internal/sse"
+	"github.com/wsoham22/silent-truncation/internal/sse"
 )
 
 // Source opens one healthy stream for a request.

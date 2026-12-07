@@ -9,8 +9,8 @@ import (
 	"sort"
 	"time"
 
-	"github.com/wsoham22/streamfault/internal/sse"
-	"github.com/wsoham22/streamfault/internal/wire"
+	"github.com/wsoham22/silent-truncation/internal/sse"
+	"github.com/wsoham22/silent-truncation/internal/wire"
 )
 
 // Params tune a fault per request (X-Fault-* headers).

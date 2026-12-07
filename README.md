@@ -1,10 +1,13 @@
-# streamfault
+# Silent Truncation
+
+[![ci](https://github.com/wsoham22/silent-truncation/actions/workflows/ci.yml/badge.svg)](https://github.com/wsoham22/silent-truncation/actions/workflows/ci.yml)
 
 **What does your LLM client do when the token stream breaks halfway through?**
 Often: it hands your application half an answer and reports success.
 
-A fault-injection proxy for streaming LLM responses, and the compatibility
-matrix that measures what popular clients do with ten distinct stream failures.
+`streamfault` is a fault-injection proxy for streaming LLM responses. This
+repo holds it and the compatibility matrix that measures what popular clients
+do with ten distinct stream failures.
 
 ## The finding so far
 
@@ -85,7 +88,7 @@ curl -N localhost:9099/v1/chat/completions \
   -d '{"model":"local","stream":true,"messages":[{"role":"user","content":"Count to twenty."}]}'
 ```
 
-Or without Docker: `go install github.com/wsoham22/streamfault/cmd/streamfault@latest`,
+Or without Docker: `go install github.com/wsoham22/silent-truncation/cmd/streamfault@latest`,
 then `streamfault proxy --upstream http://localhost:8080` (or `--upstream synthetic`
 for a built-in, fully reproducible stream that needs no model).
 
