@@ -13,10 +13,7 @@ permissions:
 
 jobs:
   unit:
-    strategy:
-      matrix:
-        os: [ubuntu-latest, macos-latest]
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
@@ -25,6 +22,18 @@ jobs:
           cache: false # no dependencies, so no go.sum to key a cache on
       - run: go vet ./...
       - run: go test -race ./...
+
+  # macOS runners can queue for a long time; run them, but do not let them
+  # hold up the fault suite and the matrix.
+  unit-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: go test ./...
 
   fault-suite:
     needs: unit
