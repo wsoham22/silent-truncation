@@ -1,0 +1,141 @@
+{
+  "client": "vercel-ai",
+  "library": "ai",
+  "version": "7.1.1",
+  "streamfault": "dev",
+  "upstream": "synthetic",
+  "platform": "linux/amd64",
+  "date": "2026-12-07T10:13:10Z",
+  "control": {
+    "fault": "none",
+    "name": "control",
+    "verdict": "OK",
+    "elapsed_ms": 983,
+    "library": "ai",
+    "version": "7.1.1",
+    "raised": false,
+    "text": "one, two, three, four, five, six, seven, eight, nine, ten, eleven, twelve, thirteen, fourteen, fifteen, sixteen, seventeen, eighteen, nineteen, twenty.",
+    "finish_reason": "stop"
+  },
+  "results": [
+    {
+      "fault": "F01",
+      "name": "disconnect",
+      "verdict": "OK",
+      "note": "raised: APICallError: Failed to process successful response",
+      "elapsed_ms": 372,
+      "library": "ai",
+      "version": "7.1.1",
+      "raised": true,
+      "error": "APICallError: Failed to process successful response",
+      "text": "one, two, three, four, five, six, seven, eight, nine, ten,"
+    },
+    {
+      "fault": "F02",
+      "name": "truncation",
+      "verdict": "OK",
+      "note": "raised: InvalidResponseDataError: Response stream ended without a finish reason.",
+      "elapsed_ms": 375,
+      "library": "ai",
+      "version": "7.1.1",
+      "raised": true,
+      "error": "InvalidResponseDataError: Response stream ended without a finish reason.",
+      "text": "one, two, three, four, five, six, seven, eight, nine, ten,"
+    },
+    {
+      "fault": "F03",
+      "name": "codepoint",
+      "verdict": "OK",
+      "note": "split codepoint reassembled correctly",
+      "elapsed_ms": 897,
+      "library": "ai",
+      "version": "7.1.1",
+      "raised": false,
+      "text": "one, two, three, four, five, six, seven, eight, nine, ten, café 🙂 eleven, twelve, thirteen, fourteen, fifteen, sixteen, seventeen, eighteen, nineteen, twenty.",
+      "finish_reason": "stop"
+    },
+    {
+      "fault": "F04",
+      "name": "no sentinel",
+      "verdict": "SILENT",
+      "note": "no [DONE] accepted as completion (finish_reason=stop)",
+      "elapsed_ms": 656,
+      "library": "ai",
+      "version": "7.1.1",
+      "raised": false,
+      "text": "one, two, three, four, five, six, seven, eight, nine, ten, eleven, twelve, thirteen, fourteen, fifteen, sixteen, seventeen, eighteen, nineteen, twenty.",
+      "finish_reason": "stop"
+    },
+    {
+      "fault": "F05",
+      "name": "bad frame",
+      "verdict": "SILENT",
+      "note": "returned \"one, two, three, four, five, six, seven, eight, nine, ten, t…\"",
+      "elapsed_ms": 632,
+      "library": "ai",
+      "version": "7.1.1",
+      "raised": false,
+      "text": "one, two, three, four, five, six, seven, eight, nine, ten, twelve, thirteen, fourteen, fifteen, sixteen, seventeen, eighteen, nineteen, twenty.",
+      "finish_reason": "stop"
+    },
+    {
+      "fault": "F06",
+      "name": "bad JSON",
+      "verdict": "OK",
+      "note": "raised: JSONParseError: JSON parsing failed: Text: {\"id\":\"chatcmpl-streamfault\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\".\nError message: SyntaxError: Unterminated string in JSON at position 83 (line 1 column 84",
+      "elapsed_ms": 631,
+      "library": "ai",
+      "version": "7.1.1",
+      "raised": true,
+      "error": "JSONParseError: JSON parsing failed: Text: {\"id\":\"chatcmpl-streamfault\",\"object\":\"chat.completion.chunk\",\"created\":0,\"model\":\".\nError message: SyntaxError: Unterminated string in JSON at position 83 (line 1 column 84",
+      "text": "one, two, three, four, five, six, seven, eight, nine, ten,"
+    },
+    {
+      "fault": "F07",
+      "name": "tool call",
+      "verdict": "OK",
+      "note": "raised: InvalidResponseDataError: Response stream ended without a finish reason.",
+      "elapsed_ms": 333,
+      "library": "ai",
+      "version": "7.1.1",
+      "raised": true,
+      "error": "InvalidResponseDataError: Response stream ended without a finish reason.",
+      "text": "",
+      "tool_args": "{\"to\": \"acct_42\", \"amount\""
+    },
+    {
+      "fault": "F08",
+      "name": "stall",
+      "verdict": "SILENT",
+      "note": "returned \"one, two, three, four, five, six, seven, eight, nine, ten,\"; finish_reason was null, the only signal",
+      "elapsed_ms": 15121,
+      "library": "ai",
+      "version": "7.1.1",
+      "raised": false,
+      "text": "one, two, three, four, five, six, seven, eight, nine, ten,"
+    },
+    {
+      "fault": "F09",
+      "name": "slow drip",
+      "verdict": "SILENT",
+      "note": "returned \"one, two, three, four, five, six, seven, eight, nine, ten,\"; finish_reason was null, the only signal",
+      "elapsed_ms": 15115,
+      "library": "ai",
+      "version": "7.1.1",
+      "raised": false,
+      "text": "one, two, three, four, five, six, seven, eight, nine, ten,"
+    },
+    {
+      "fault": "F10",
+      "name": "reorder",
+      "verdict": "SILENT",
+      "note": "order assumed; text returned out of order",
+      "elapsed_ms": 642,
+      "library": "ai",
+      "version": "7.1.1",
+      "raised": false,
+      "text": "one, two, three, four, five, six, seven, eight, nine, ten, twelve, eleven, thirteen, fourteen, fifteen, sixteen, seventeen, eighteen, nineteen, twenty.",
+      "finish_reason": "stop"
+    }
+  ]
+}

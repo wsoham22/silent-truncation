@@ -1,0 +1,142 @@
+{
+  "client": "litellm",
+  "library": "litellm",
+  "version": "1.112.2",
+  "streamfault": "dev",
+  "upstream": "synthetic",
+  "platform": "linux/amd64",
+  "date": "2026-12-07T10:12:56Z",
+  "control": {
+    "fault": "none",
+    "name": "control",
+    "verdict": "OK",
+    "elapsed_ms": 3800,
+    "library": "litellm",
+    "version": "1.112.2",
+    "raised": false,
+    "text": "one, two, three, four, five, six, seven, eight, nine, ten, eleven, twelve, thirteen, fourteen, fifteen, sixteen, seventeen, eighteen, nineteen, twenty.",
+    "finish_reason": "stop"
+  },
+  "results": [
+    {
+      "fault": "F01",
+      "name": "disconnect",
+      "verdict": "OK",
+      "note": "raised: MidStreamFallbackError: litellm.MidStreamFallbackError: litellm.APIConnectionError: APIConnectionError: OpenAIException - Connection error. Original exception: APIConnectionError: litellm.APIConnectionError: APIConnectionErr",
+      "elapsed_ms": 3092,
+      "library": "litellm",
+      "version": "1.112.2",
+      "raised": true,
+      "error": "MidStreamFallbackError: litellm.MidStreamFallbackError: litellm.APIConnectionError: APIConnectionError: OpenAIException - Connection error. Original exception: APIConnectionError: litellm.APIConnectionError: APIConnectionErr",
+      "text": "one, two, three, four, five, six, seven, eight, nine, ten,"
+    },
+    {
+      "fault": "F02",
+      "name": "truncation",
+      "verdict": "OK",
+      "note": "raised: MidStreamFallbackError: litellm.MidStreamFallbackError: litellm.APIConnectionError: APIConnectionError: OpenAIException - Stream ended before a finish_reason was received Original exception: APIConnectionError: litellm.APICo",
+      "elapsed_ms": 3061,
+      "library": "litellm",
+      "version": "1.112.2",
+      "raised": true,
+      "error": "MidStreamFallbackError: litellm.MidStreamFallbackError: litellm.APIConnectionError: APIConnectionError: OpenAIException - Stream ended before a finish_reason was received Original exception: APIConnectionError: litellm.APICo",
+      "text": "one, two, three, four, five, six, seven, eight, nine, ten,"
+    },
+    {
+      "fault": "F03",
+      "name": "codepoint",
+      "verdict": "OK",
+      "note": "split codepoint reassembled correctly",
+      "elapsed_ms": 3562,
+      "library": "litellm",
+      "version": "1.112.2",
+      "raised": false,
+      "text": "one, two, three, four, five, six, seven, eight, nine, ten, café 🙂 eleven, twelve, thirteen, fourteen, fifteen, sixteen, seventeen, eighteen, nineteen, twenty.",
+      "finish_reason": "stop"
+    },
+    {
+      "fault": "F04",
+      "name": "no sentinel",
+      "verdict": "SILENT",
+      "note": "no [DONE] accepted as completion (finish_reason=stop)",
+      "elapsed_ms": 3282,
+      "library": "litellm",
+      "version": "1.112.2",
+      "raised": false,
+      "text": "one, two, three, four, five, six, seven, eight, nine, ten, eleven, twelve, thirteen, fourteen, fifteen, sixteen, seventeen, eighteen, nineteen, twenty.",
+      "finish_reason": "stop"
+    },
+    {
+      "fault": "F05",
+      "name": "bad frame",
+      "verdict": "SILENT",
+      "note": "returned \"one, two, three, four, five, six, seven, eight, nine, ten, t…\"",
+      "elapsed_ms": 3297,
+      "library": "litellm",
+      "version": "1.112.2",
+      "raised": false,
+      "text": "one, two, three, four, five, six, seven, eight, nine, ten, twelve, thirteen, fourteen, fifteen, sixteen, seventeen, eighteen, nineteen, twenty.",
+      "finish_reason": "stop"
+    },
+    {
+      "fault": "F06",
+      "name": "bad JSON",
+      "verdict": "OK",
+      "note": "raised: MidStreamFallbackError: litellm.MidStreamFallbackError: litellm.APIConnectionError: APIConnectionError: OpenAIException - Unterminated string starting at: line 1 column 83 (char 82) Original exception: APIConnectionError: li",
+      "elapsed_ms": 3078,
+      "library": "litellm",
+      "version": "1.112.2",
+      "raised": true,
+      "error": "MidStreamFallbackError: litellm.MidStreamFallbackError: litellm.APIConnectionError: APIConnectionError: OpenAIException - Unterminated string starting at: line 1 column 83 (char 82) Original exception: APIConnectionError: li",
+      "text": "one, two, three, four, five, six, seven, eight, nine, ten,"
+    },
+    {
+      "fault": "F07",
+      "name": "tool call",
+      "verdict": "OK",
+      "note": "raised: MidStreamFallbackError: litellm.MidStreamFallbackError: litellm.APIConnectionError: APIConnectionError: OpenAIException - Stream ended before a finish_reason was received Original exception: APIConnectionError: litellm.APICo",
+      "elapsed_ms": 3129,
+      "library": "litellm",
+      "version": "1.112.2",
+      "raised": true,
+      "error": "MidStreamFallbackError: litellm.MidStreamFallbackError: litellm.APIConnectionError: APIConnectionError: OpenAIException - Stream ended before a finish_reason was received Original exception: APIConnectionError: litellm.APICo",
+      "text": "",
+      "tool_args": "{\"to\": \"acct_42\", \"amount\""
+    },
+    {
+      "fault": "F08",
+      "name": "stall",
+      "verdict": "OK",
+      "note": "raised: Timeout: litellm.Timeout: APITimeoutError - Request timed out. Error_str: Request timed out.",
+      "elapsed_ms": 18287,
+      "library": "litellm",
+      "version": "1.112.2",
+      "raised": true,
+      "error": "Timeout: litellm.Timeout: APITimeoutError - Request timed out. Error_str: Request timed out.",
+      "text": "one, two, three, four, five, six, seven, eight, nine, ten,"
+    },
+    {
+      "fault": "F09",
+      "name": "slow drip",
+      "verdict": "HANG",
+      "note": "no result after 45s",
+      "elapsed_ms": 45021,
+      "library": "",
+      "version": "",
+      "raised": false,
+      "text": ""
+    },
+    {
+      "fault": "F10",
+      "name": "reorder",
+      "verdict": "SILENT",
+      "note": "order assumed; text returned out of order",
+      "elapsed_ms": 3399,
+      "library": "litellm",
+      "version": "1.112.2",
+      "raised": false,
+      "text": "one, two, three, four, five, six, seven, eight, nine, ten, twelve, eleven, thirteen, fourteen, fifteen, sixteen, seventeen, eighteen, nineteen, twenty.",
+      "finish_reason": "stop"
+    }
+  ]
+}

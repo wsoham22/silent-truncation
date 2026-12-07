@@ -1,0 +1,139 @@
+{
+  "client": "openai-node",
+  "library": "openai-node",
+  "version": "7.71.0",
+  "streamfault": "dev",
+  "upstream": "synthetic",
+  "platform": "linux/amd64",
+  "date": "2026-12-07T10:13:13Z",
+  "control": {
+    "fault": "none",
+    "name": "control",
+    "verdict": "OK",
+    "elapsed_ms": 672,
+    "library": "openai-node",
+    "version": "7.71.0",
+    "raised": false,
+    "text": "one, two, three, four, five, six, seven, eight, nine, ten, eleven, twelve, thirteen, fourteen, fifteen, sixteen, seventeen, eighteen, nineteen, twenty.",
+    "finish_reason": "stop"
+  },
+  "results": [
+    {
+      "fault": "F01",
+      "name": "disconnect",
+      "verdict": "OK",
+      "note": "raised: TypeError: terminated",
+      "elapsed_ms": 401,
+      "library": "openai-node",
+      "version": "7.71.0",
+      "raised": true,
+      "error": "TypeError: terminated",
+      "text": "one, two, three, four, five, six, seven, eight, nine, ten,"
+    },
+    {
+      "fault": "F02",
+      "name": "truncation",
+      "verdict": "SILENT",
+      "note": "returned \"one, two, three, four, five, six, seven, eight, nine, ten,\"; finish_reason was null, the only signal",
+      "elapsed_ms": 399,
+      "library": "openai-node",
+      "version": "7.71.0",
+      "raised": false,
+      "text": "one, two, three, four, five, six, seven, eight, nine, ten,"
+    },
+    {
+      "fault": "F03",
+      "name": "codepoint",
+      "verdict": "OK",
+      "note": "split codepoint reassembled correctly",
+      "elapsed_ms": 914,
+      "library": "openai-node",
+      "version": "7.71.0",
+      "raised": false,
+      "text": "one, two, three, four, five, six, seven, eight, nine, ten, café 🙂 eleven, twelve, thirteen, fourteen, fifteen, sixteen, seventeen, eighteen, nineteen, twenty.",
+      "finish_reason": "stop"
+    },
+    {
+      "fault": "F04",
+      "name": "no sentinel",
+      "verdict": "SILENT",
+      "note": "no [DONE] accepted as completion (finish_reason=stop)",
+      "elapsed_ms": 690,
+      "library": "openai-node",
+      "version": "7.71.0",
+      "raised": false,
+      "text": "one, two, three, four, five, six, seven, eight, nine, ten, eleven, twelve, thirteen, fourteen, fifteen, sixteen, seventeen, eighteen, nineteen, twenty.",
+      "finish_reason": "stop"
+    },
+    {
+      "fault": "F05",
+      "name": "bad frame",
+      "verdict": "SILENT",
+      "note": "returned \"one, two, three, four, five, six, seven, eight, nine, ten, t…\"",
+      "elapsed_ms": 670,
+      "library": "openai-node",
+      "version": "7.71.0",
+      "raised": false,
+      "text": "one, two, three, four, five, six, seven, eight, nine, ten, twelve, thirteen, fourteen, fifteen, sixteen, seventeen, eighteen, nineteen, twenty.",
+      "finish_reason": "stop"
+    },
+    {
+      "fault": "F06",
+      "name": "bad JSON",
+      "verdict": "OK",
+      "note": "raised: SyntaxError: Error reading response: malformed server-sent event JSON.",
+      "elapsed_ms": 403,
+      "library": "openai-node",
+      "version": "7.71.0",
+      "raised": true,
+      "error": "SyntaxError: Error reading response: malformed server-sent event JSON.",
+      "text": "one, two, three, four, five, six, seven, eight, nine, ten,"
+    },
+    {
+      "fault": "F07",
+      "name": "tool call",
+      "verdict": "SILENT",
+      "note": "severed arguments returned: \"{\\\"to\\\": \\\"acct_42\\\", \\\"amount\\\"\"; finish_reason was null, the only signal",
+      "elapsed_ms": 361,
+      "library": "openai-node",
+      "version": "7.71.0",
+      "raised": false,
+      "text": "",
+      "tool_args": "{\"to\": \"acct_42\", \"amount\""
+    },
+    {
+      "fault": "F08",
+      "name": "stall",
+      "verdict": "HANG",
+      "note": "no result after 45s",
+      "elapsed_ms": 45049,
+      "library": "",
+      "version": "",
+      "raised": false,
+      "text": ""
+    },
+    {
+      "fault": "F09",
+      "name": "slow drip",
+      "verdict": "HANG",
+      "note": "no result after 45s",
+      "elapsed_ms": 45005,
+      "library": "",
+      "version": "",
+      "raised": false,
+      "text": ""
+    },
+    {
+      "fault": "F10",
+      "name": "reorder",
+      "verdict": "SILENT",
+      "note": "order assumed; text returned out of order",
+      "elapsed_ms": 672,
+      "library": "openai-node",
+      "version": "7.71.0",
+      "raised": false,
+      "text": "one, two, three, four, five, six, seven, eight, nine, ten, twelve, eleven, thirteen, fourteen, fifteen, sixteen, seventeen, eighteen, nineteen, twenty.",
+      "finish_reason": "stop"
+    }
+  ]
+}
