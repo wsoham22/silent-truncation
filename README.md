@@ -208,3 +208,9 @@ python3 -m venv .venv && .venv/bin/pip install -r clients/requirements.txt
 (cd clients && npm ci)
 go run ./cmd/streamfault test --client openai-node
 ```
+
+To release, push a `v*` tag; the release workflow builds the binaries,
+`SHA256SUMS` and the GHCR image. Tag a commit you wrote, not one of CI's
+matrix commits: those carry `[skip ci]`, and GitHub then skips the tag push
+too. If that happens, run the release workflow by hand from the Actions tab
+with the tag as input.
