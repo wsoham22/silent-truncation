@@ -1,0 +1,80 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 6 * * 1" # weekly: client libraries change under us
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: go vet ./...
+      - run: go test -race ./...
+
+  fault-suite:
+    needs: unit
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        client: [openai-python, openai-node, langchain, litellm, vercel-ai, curl]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install client libraries
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install -q -r clients/requirements.txt
+          (cd clients && npm ci)
+      - run: go build -o streamfault ./cmd/streamfault
+      - name: Run all ten faults
+        run: ./streamfault test --client ${{ matrix.client }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: results-${{ matrix.client }}
+          path: results/${{ matrix.client }}.json
+
+  matrix:
+    needs: fault-suite
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: results-*
+          path: results
+          merge-multiple: true
+      - run: go run ./cmd/streamfault matrix 'results/*.json' --notes > MATRIX.md
+      - run: cat MATRIX.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: matrix
+          path: |
+            MATRIX.md
+            results/
